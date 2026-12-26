@@ -1,0 +1,595 @@
+{
+  "name": "us-crude-oil-exports",
+  "title": "US Crude Oil Exports by Country, Monthly",
+  "description": "The US exported a record 5.7 million barrels of crude oil a day in May 2026, and Japan, which had bought almost none, took more than a million. Exports by month since 1973 and by destination since 1993.",
+  "keywords": [
+    "US crude oil exports",
+    "oil exports by country",
+    "US oil to Japan",
+    "US oil to China",
+    "Netherlands oil imports",
+    "crude export ban",
+    "EIA"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain (US government)",
+      "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Energy Information Administration: Exports by Destination, crude oil",
+      "path": "https://www.eia.gov/dnav/pet/pet_move_expc_a_EPC0_EEX_mbblpd_m.htm"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 190,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "monthly": {
+          "key": "month",
+          "dateField": "month",
+          "maxKeyLoss": 0
+        },
+        "by-country": {
+          "key": [
+            "month",
+            "country"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 5
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "monthly",
+      "path": "data/monthly.csv",
+      "title": "US crude oil exports by month: total and main buyers",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "total",
+            "type": "integer",
+            "description": "All crude oil exports, in thousand barrels a day."
+          },
+          {
+            "name": "netherlands",
+            "type": "integer",
+            "description": "To the Netherlands, in thousand barrels a day. From 1993. 0 means the EIA lists none."
+          },
+          {
+            "name": "south_korea",
+            "type": "integer",
+            "description": "To South Korea, in thousand barrels a day. From 1993. 0 means the EIA lists none."
+          },
+          {
+            "name": "japan",
+            "type": "integer",
+            "description": "To Japan, in thousand barrels a day. From 1993. 0 means the EIA lists none."
+          },
+          {
+            "name": "canada",
+            "type": "integer",
+            "description": "To Canada, in thousand barrels a day. From 1993. 0 means the EIA lists none."
+          },
+          {
+            "name": "china",
+            "type": "integer",
+            "description": "To China, in thousand barrels a day. From 1993. 0 means the EIA lists none."
+          },
+          {
+            "name": "india",
+            "type": "integer",
+            "description": "To India, in thousand barrels a day. From 1993. 0 means the EIA lists none."
+          }
+        ]
+      }
+    },
+    {
+      "name": "by-country",
+      "path": "data/by-country.csv",
+      "title": "US crude oil exports by month and destination",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "country"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month, from January 1993."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or territory the oil was shipped to."
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter country code."
+          },
+          {
+            "name": "thousand_barrels_a_day",
+            "type": "integer",
+            "description": "Crude oil exports, in thousand barrels a day. Months with none, or under 500 barrels a day, have no row."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "total",
+      "title": "The US exported a record 5.7 million barrels of crude oil a day in May 2026. Eleven years earlier most exports were banned",
+      "description": "US crude oil exports, million barrels a day, January 2010 to September 2026.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day >= '2010-01-01'"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.total) && datum.total !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.total)*(0.001)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Crude oil exports, million barrels a day",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-05-01'"
+              },
+              {
+                "calculate": "toNumber(datum.total)*(0.001)",
+                "as": "v"
+              },
+              {
+                "calculate": "'May 2026: 5.7'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -8,
+              "dy": -2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2015-12-01'"
+              },
+              {
+                "calculate": "toNumber(datum.total)*(0.001)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Export ban ends'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "right",
+              "dx": 4,
+              "dy": -20
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "japan-china",
+      "title": "Japan took over a million barrels of US crude a day in May 2026. China has bought none since February 2025",
+      "description": "US crude oil exports, thousand barrels a day, January 2018 to September 2026.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day >= '2018-01-01'"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.china) && datum.china !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.china)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Thousand barrels a day",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "To China, thousand barrels a day",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.japan) && datum.japan !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.japan)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.4,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Thousand barrels a day",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "To Japan, thousand barrels a day",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2020-05-01'"
+              },
+              {
+                "calculate": "toNumber(datum.china)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'China'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 8,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Thousand barrels a day",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-05-01'"
+              },
+              {
+                "calculate": "toNumber(datum.japan)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Japan'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -10,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Thousand barrels a day",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
