@@ -143,7 +143,7 @@
     {
       "name": "total",
       "title": "The US exported a record 5.7 million barrels of crude oil a day in May 2026. Eleven years earlier most exports were banned",
-      "description": "US crude oil exports, million barrels a day, January 2010 to September 2026.",
+      "description": "US crude oil exports, million barrels a day, since January 2010.",
       "resources": [
         "monthly"
       ],
@@ -347,7 +347,7 @@
     {
       "name": "japan-china",
       "title": "Japan took over a million barrels of US crude a day in May 2026. China has bought none since February 2025",
-      "description": "US crude oil exports, thousand barrels a day, January 2018 to September 2026.",
+      "description": "US crude oil exports, thousand barrels a day, since January 2018.",
       "resources": [
         "monthly"
       ],
