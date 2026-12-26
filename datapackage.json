@@ -1,7 +1,7 @@
 {
   "name": "us-crude-oil-exports",
   "title": "US Crude Oil Exports by Country, Monthly",
-  "description": "The US exported a record 5.7 million barrels of crude oil a day in May 2026, and Japan, which had bought almost none, took more than a million. Exports by month since 1973 and by destination since 1993.",
+  "description": "The US exported a record 5.7 million barrels of crude oil a day in May 2026, and Japan took more than a million of them, up from 100,000 on average in 2025. Exports by month since 1973 and by destination since 1993.",
   "keywords": [
     "US crude oil exports",
     "oil exports by country",
@@ -283,57 +283,63 @@
             }
           },
           {
+            "data": {
+              "values": [
+                {
+                  "b": "2015-12-18T00:00:00Z",
+                  "t": "Export ban ends",
+                  "h": 4.6
+                }
+              ]
+            },
             "transform": [
               {
-                "filter": "datum.day == '2015-12-01'"
-              },
-              {
-                "calculate": "toNumber(datum.total)*(0.001)",
-                "as": "v"
-              },
-              {
-                "calculate": "'Export ban ends'",
-                "as": "lab"
+                "calculate": "toDate(datum.b)",
+                "as": "b"
               }
             ],
-            "mark": {
-              "type": "text",
-              "fontSize": 13,
-              "fontWeight": 600,
-              "color": "#6b7280",
-              "align": "right",
-              "dx": 4,
-              "dy": -20
-            },
-            "encoding": {
-              "x": {
-                "field": "d",
-                "type": "temporal",
-                "axis": {
-                  "title": "",
-                  "format": "%Y",
-                  "tickCount": 6,
-                  "grid": false
-                }
-              },
-              "y": {
-                "field": "v",
-                "type": "quantitative",
-                "axis": {
-                  "title": "Million barrels a day",
-                  "tickCount": 6,
-                  "format": "d"
+            "layer": [
+              {
+                "mark": {
+                  "type": "rule",
+                  "color": "#8b929d",
+                  "strokeDash": [
+                    4,
+                    3
+                  ]
                 },
-                "scale": {
-                  "zero": true,
-                  "nice": true
+                "encoding": {
+                  "x": {
+                    "field": "b",
+                    "type": "temporal"
+                  }
                 }
               },
-              "text": {
-                "field": "lab",
-                "type": "nominal"
+              {
+                "mark": {
+                  "type": "text",
+                  "align": "right",
+                  "dx": -6,
+                  "fontSize": 13,
+                  "fontWeight": 600,
+                  "color": "#6b7280"
+                },
+                "encoding": {
+                  "x": {
+                    "field": "b",
+                    "type": "temporal"
+                  },
+                  "y": {
+                    "field": "h",
+                    "type": "quantitative"
+                  },
+                  "text": {
+                    "field": "t",
+                    "type": "nominal"
+                  }
+                }
               }
-            }
+            ]
           }
         ]
       }

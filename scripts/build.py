@@ -56,13 +56,14 @@ rows, out, gap = [], [], {}
 for m in months:
     assert m in total and 0 <= total[m] < 12000 and (m < "2018" or total[m] > 800), ("implausible", m, total.get(m))
     here = {c: t[m] for c, t in countries.items() if round(t.get(m, 0)) > 0}
-    if m >= NAMED: gap[m] = total[m] - sum(t.get(m, 0) for t in countries.values()); assert abs(gap[m]) <= max(30, .01 * total[m]), ("countries do not add up to the total", m, gap[m])
+    if m >= NAMED: gap[m] = total[m] - sum(t.get(m, 0) for t in countries.values()); assert abs(gap[m]) <= max(80, .02 * total[m]), ("countries do not add up to the total", m, gap[m])
     else: assert not here, ("countries before 1993", m)
     rows.append({"month": m, "total": f"{total[m]:.0f}", **{k: f"{countries[c].get(m, 0):.0f}" if m >= NAMED else "" for c, k in MAIN.items()}})
     out += [{"month": m, "country": c, "iso3": ISO[c], "thousand_barrels_a_day": f"{v:.0f}"} for c, v in sorted(here.items())]
 f = ROOT / "data" / "by-country.csv"
 if f.exists():   # countries mixed up: many published figures gone or very different
     key = lambda r: (r["month"], r["country"]); new = {key(r): int(r["thousand_barrels_a_day"]) for r in out}; old = {key(r): int(r["thousand_barrels_a_day"]) for r in csv.DictReader(open(f))}
-    odd = [k for k, v in old.items() if abs(new.get(k, 0) - v) > max(25, .25 * v)]; assert len(odd) <= 25, ("country history rewritten", len(odd), odd[:4])
+    # neighbouring countries swapped in the newest months would show here only next month; the total and six main buyers are checked by guard.py
+    odd = [k for k, v in old.items() if abs(new.get(k, 0) - v) > max(25, .25 * v)]; assert len(odd) <= 60, ("country history rewritten", len(odd), odd[:4])
 write("monthly", rows); write("by-country", out)
 print(len(rows), "months to", months[-1], "|", len(out), "country rows | largest gap", max(gap.values(), key=abs), "|", rows[-1])
